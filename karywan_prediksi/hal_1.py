@@ -63,6 +63,10 @@ sns.countplot(
 ax2.set_title("Perbandingan Attrition per Job Level")
 ax2.set_xlabel("Jenjang Jabatan")
 ax2.set_ylabel("Jumlah Karyawan")
+
+# Pindahkan legenda ke luar area grafik (sebelah kanan atas)
+ax2.legend(title="Attrition", bbox_to_anchor=(1.02, 1), loc="upper left")
+
 st.pyplot(fig2, use_container_width=False)
 plt.close(fig2)
 
