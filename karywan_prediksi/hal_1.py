@@ -31,7 +31,13 @@ c2.metric("Jumlah Atribut", jumlah_kolom)
 c3.metric("Missing Values", jumlah_missing)
 
 st.subheader("Sampel Data Karyawan")
-st.dataframe(df.head(), use_container_width=True)
+st.dataframe(
+    df.head(),
+    use_container_width=True,
+    column_config={
+        "salary": st.column_config.NumberColumn("Salary (USD)", format="$%d")
+    }
+)
 
 st.subheader("Statistik Deskriptif (Atribut Numerik)")
 st.dataframe(df[kolom_angka].describe().T, use_container_width=True)
