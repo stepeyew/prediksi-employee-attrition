@@ -113,15 +113,15 @@ with col_hasil:
                 number={'suffix': "%", 'font': {'size': 36, 'color': '#1E293B'}},
                 title={'text': "Probabilitas Risiko Resign", 'font': {'size': 15, 'color': '#64748B'}},
                 gauge={
-                    'axis': {'range':, 'tickwidth': 1, 'tickcolor': "#CBD5E1"},
+                    'axis': {'range': list((0, 100)), 'tickwidth': 1, 'tickcolor': "#CBD5E1"},
                     'bar': {'color': "#EF4444" if res["prediksi"] == 1 else "#10B981"},
                     'bgcolor': "white",
                     'borderwidth': 2,
                     'bordercolor': "#E2E8F0",
                     'steps': [
-                        {'range':, 'color': '#ECFDF5'},
-                        {'range':, 'color': '#FEF2F2'},
-                        {'range':, 'color': '#FEE2E2'}
+                        {'range': list((0, 50)), 'color': '#ECFDF5'},
+                        {'range': list((50, 75)), 'color': '#FEF2F2'},
+                        {'range': list((75, 100)), 'color': '#FEE2E2'}
                     ],
                     'threshold': {
                         'line': {'color': "#0F172A", 'width': 3},
