@@ -26,7 +26,7 @@ with col1:
     job_level = st.selectbox("Jenjang Jabatan (Job Level)", ["Junior", "Mid", "Senior", "Lead", "Manager"])
 
 with col2:
-    salary = st.number_input("Gaji (Salary)", min_value=1000, max_value=50000, value=7500, step=100)
+    salary = st.number_input("Gaji Bulanan / Salary (USD)", min_value=1000, max_value=50000, value=7500, step=100)
     years_at_company = st.number_input("Lama Bekerja di Perusahaan (Tahun)", min_value=0, max_value=40, value=5, step=1)
 
 level_mapping = {
