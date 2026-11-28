@@ -23,7 +23,6 @@ st.write("Eksplorasi data profil karyawan dan tingkat pengunduran diri (*attriti
 kolom_angka = ["age", "salary", "years_at_company"]
 jumlah_data = len(df)
 jumlah_kolom = len(df.columns)
-jumlah_missing = int(df.isna().sum().sum())
 
 c1, c2, c3 = st.columns(3)
 c1.metric("Jumlah Data Karyawan", jumlah_data)
