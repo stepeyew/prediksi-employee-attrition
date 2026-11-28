@@ -46,7 +46,7 @@ with c4:
     with st.container(border=True):
         st.metric("Missing Values", int(df_filtered.isna().sum().sum()))
 
-# Tab Interaktif untuk Tabel & Visualisasi
+# Tab Interaktif untuk Visualisasi & Tabel Statistik
 tab1, tab2 = st.tabs(["📈 Visualisasi Interaktif", "📋 Data & Statistik Deskriptif"])
 
 with tab1:
@@ -64,7 +64,7 @@ with tab1:
                 labels={"attrition": "Status Attrition"}
             )
             fig1.update_traces(textinfo="percent+label", pull=[0, 0.05])
-            fig1.update_layout(height=340, margin=dict(t=20, b=20, l=20, r=20))
+            fig1.update_layout(height=350, margin=dict(t=20, b=20, l=20, r=20))
             st.plotly_chart(fig1, use_container_width=True)
 
     with col_g2:
@@ -81,37 +81,21 @@ with tab1:
                 color_discrete_map={"No": "#3B82F6", "Yes": "#F97316"},
                 labels={"job_level": "Jenjang Jabatan", "attrition": "Status"}
             )
-            fig2.update_layout(height=340, margin=dict(t=20, b=20, l=20, r=20))
+            fig2.update_layout(height=350, margin=dict(t=20, b=20, l=20, r=20))
             st.plotly_chart(fig2, use_container_width=True)
 
-    col_g3, col_g4 = st.columns(2)
-
-    with col_g3:
-        with st.container(border=True):
-            st.subheader("3. Distribusi Gaji vs Status Attrition")
-            fig3 = px.box(
-                df_filtered,
-                x="attrition",
-                y="salary",
-                color="attrition",
-                color_discrete_map={"No": "#10B981", "Yes": "#EF4444"},
-                labels={"attrition": "Status Attrition", "salary": "Gaji Bulanan (USD)"}
-            )
-            fig3.update_layout(height=340, margin=dict(t=20, b=20, l=20, r=20), showlegend=False)
-            st.plotly_chart(fig3, use_container_width=True)
-
-    with col_g4:
-        with st.container(border=True):
-            st.subheader("4. Matriks Korelasi Antarvariabel")
-            corr = df_filtered[kolom_angka].corr().round(3)
-            fig4 = px.imshow(
-                corr,
-                text_auto=True,
-                color_continuous_scale="Blues",
-                zmin=-1, zmax=1
-            )
-            fig4.update_layout(height=340, margin=dict(t=20, b=20, l=20, r=20))
-            st.plotly_chart(fig4, use_container_width=True)
+    # Grafik 3 (Heatmap Korelasi) diletakkan rapi di bawah
+    with st.container(border=True):
+        st.subheader("3. Matriks Korelasi Antarvariabel Numerik")
+        corr = df_filtered[kolom_angka].corr().round(3)
+        fig3 = px.imshow(
+            corr,
+            text_auto=True,
+            color_continuous_scale="Blues",
+            zmin=-1, zmax=1
+        )
+        fig3.update_layout(height=360, margin=dict(t=20, b=20, l=20, r=20))
+        st.plotly_chart(fig3, use_container_width=True)
 
 with tab2:
     st.subheader("Sampel Data Karyawan")
