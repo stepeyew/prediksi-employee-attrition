@@ -1,9 +1,23 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import plotly.graph_objects as go
 from pathlib import Path
 
 st.set_page_config(page_title="Prediksi Attrition", page_icon="💡", layout="wide")
+
+st.markdown("""
+<style>
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #FFFFFF;
+        border-radius: 16px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+</style>
+""", unsafe_allow_html=True)
 
 BASE_DIR = Path(__file__).parent
 MODEL_PATH = BASE_DIR / "model_attrition.pkl"
@@ -14,7 +28,7 @@ def load_model():
 
 model = load_model()
 
-# 1. Inisialisasi st.session_state agar nilai input & hasil tidak hilang saat pindah halaman
+# Inisialisasi Session State agar input & hasil tidak hilang saat pindah halaman
 if "input_age" not in st.session_state:
     st.session_state.input_age = 30
 if "input_job_level" not in st.session_state:
@@ -27,64 +41,37 @@ if "hasil_prediksi" not in st.session_state:
     st.session_state.hasil_prediksi = None
 
 st.sidebar.markdown("### 💡 Simulasi Prediksi")
-st.sidebar.write("Data input dan hasil prediksi Anda akan tetap tersimpan meskipun Anda berpindah ke halaman lain.")
+st.sidebar.info("Data input dan hasil prediksi Anda tersimpan otomatis selama sesi berlangsung.")
 
 st.title("💡 Prediksi Risiko Employee Attrition")
-st.write("Masukkan profil karyawan di bawah ini untuk memprediksi potensi pengunduran diri (*resign*).")
+st.write("Atur parameter profil karyawan untuk melihat probabilitas risiko *resign* secara visual.")
 
-col_input, col_hasil = st.columns([1.2, 1], gap="large")
+col_input, col_hasil = st.columns([1.1, 1.1], gap="large")
 
 level_options = ["Junior", "Mid", "Senior", "Lead", "Manager"]
-level_mapping = {
-    "Junior": 0,
-    "Mid": 1,
-    "Senior": 2,
-    "Lead": 3,
-    "Manager": 4
-}
+level_mapping = {"Junior": 0, "Mid": 1, "Senior": 2, "Lead": 3, "Manager": 4}
 
 with col_input:
     with st.container(border=True):
-        st.subheader("📝 Input Profil Karyawan")
+        st.subheader("📝 Profil Karyawan")
         
-        # Mengambil nilai awal dari session_state
-        age = st.slider(
-            "Usia Karyawan (Tahun)",
-            min_value=18, max_value=65,
-            value=st.session_state.input_age,
-            step=1
-        )
-        job_level = st.selectbox(
-            "Jenjang Jabatan (Job Level)",
-            options=level_options,
-            index=level_options.index(st.session_state.input_job_level)
-        )
-        salary = st.number_input(
-            "Gaji Bulanan / Salary (USD)",
-            min_value=1000, max_value=50000,
-            value=st.session_state.input_salary,
-            step=250
-        )
-        years_at_company = st.slider(
-            "Lama Bekerja di Perusahaan (Tahun)",
-            min_value=0, max_value=40,
-            value=st.session_state.input_years,
-            step=1
-        )
+        age = st.slider("Usia Karyawan (Tahun)", 18, 65, value=st.session_state.input_age, step=1)
+        job_level = st.selectbox("Jenjang Jabatan (Job Level)", level_options, index=level_options.index(st.session_state.input_job_level))
+        salary = st.number_input("Gaji Bulanan / Salary (USD)", 1000, 50000, value=st.session_state.input_salary, step=250)
+        years_at_company = st.slider("Lama Bekerja di Perusahaan (Tahun)", 0, 40, value=st.session_state.input_years, step=1)
         
-        # Langsung simpan perubahan input ke session_state meskipun tombol belum ditekan
         st.session_state.input_age = age
         st.session_state.input_job_level = job_level
         st.session_state.input_salary = salary
         st.session_state.input_years = years_at_company
         
-        col_btn1, col_btn2 = st.columns([2, 1])
-        with col_btn1:
-            tombol_prediksi = st.button("🚀 Jalankan Prediksi", type="primary", use_container_width=True)
-        with col_btn2:
+        st.markdown("<br>", unsafe_allow_html=True)
+        btn1, btn2 = st.columns([2, 1])
+        with btn1:
+            tombol_prediksi = st.button("🚀 Analisis Risiko Sekarang", type="primary", use_container_width=True)
+        with btn2:
             tombol_reset = st.button("🔄 Reset", use_container_width=True)
 
-# Jika tombol Reset ditekan, kembalikan ke nilai default
 if tombol_reset:
     st.session_state.input_age = 30
     st.session_state.input_job_level = "Junior"
@@ -93,7 +80,6 @@ if tombol_reset:
     st.session_state.hasil_prediksi = None
     st.rerun()
 
-# Jika tombol Prediksi ditekan, hitung dan simpan hasilnya ke session_state
 if tombol_prediksi:
     data_baru = pd.DataFrame([{
         "age": age,
@@ -112,30 +98,53 @@ if tombol_prediksi:
         "data_baru": data_baru
     }
 
-# Menampilkan hasil dari session_state (tetap muncul walau habis pindah halaman)
 with col_hasil:
     with st.container(border=True):
-        st.subheader("📊 Hasil Analisis Prediksi")
+        st.subheader("📊 Hasil & Indikator Risiko")
         
         if st.session_state.hasil_prediksi is not None:
             res = st.session_state.hasil_prediksi
+            risiko_persen = res["prob_resign"] * 100
+            
+            # Gauge Chart Estetik (Speedometer)
+            fig_gauge = go.Figure(go.Indicator(
+                mode="gauge+number",
+                value=risiko_persen,
+                number={'suffix': "%", 'font': {'size': 36, 'color': '#1E293B'}},
+                title={'text': "Probabilitas Risiko Resign", 'font': {'size': 15, 'color': '#64748B'}},
+                gauge={
+                    'axis': {'range':, 'tickwidth': 1, 'tickcolor': "#CBD5E1"},
+                    'bar': {'color': "#EF4444" if res["prediksi"] == 1 else "#10B981"},
+                    'bgcolor': "white",
+                    'borderwidth': 2,
+                    'bordercolor': "#E2E8F0",
+                    'steps': [
+                        {'range':, 'color': '#ECFDF5'},
+                        {'range':, 'color': '#FEF2F2'},
+                        {'range':, 'color': '#FEE2E2'}
+                    ],
+                    'threshold': {
+                        'line': {'color': "#0F172A", 'width': 3},
+                        'thickness': 0.75,
+                        'value': 50
+                    }
+                }
+            ))
+            fig_gauge.update_layout(height=230, margin=dict(t=40, b=10, l=25, r=25))
+            st.plotly_chart(fig_gauge, use_container_width=True)
             
             if res["prediksi"] == 1:
-                st.error("⚠️ **BERISIKO RESIGN (Attrition: Yes)**")
-                st.metric("Probabilitas Resign", f"{res['prob_resign']*100:.1f}%", delta="Perlu Perhatian HR", delta_color="inverse")
-                st.progress(res["prob_resign"], text=f"Tingkat Risiko Resign: {res['prob_resign']*100:.1f}%")
+                st.error("⚠️ **Status: BERISIKO RESIGN (Attrition: Yes)**")
+                st.caption("💡 **Rekomendasi HR:** Lakukan sesi *1-on-1* evaluasi kepuasan kerja, tinjau peluang promosi jenjang karier, atau sesuaikan paket kompensasi.")
             else:
-                st.success("✅ **CENDERUNG BERTAHAN (Attrition: No)**")
-                st.metric("Probabilitas Bertahan", f"{res['prob_bertahan']*100:.1f}%", delta="Aman / Stabil")
-                st.progress(res["prob_bertahan"], text=f"Tingkat Retensi (Bertahan): {res['prob_bertahan']*100:.1f}%")
+                st.success("✅ **Status: CENDERUNG BERTAHAN (Attrition: No)**")
+                st.caption("💡 **Rekomendasi HR:** Pertahankan *engagement* karyawan melalui program pengembangan kompetensi dan apresiasi kinerja berkala.")
                 
             with st.expander("🔍 Lihat Detail Data Input Model"):
                 st.dataframe(
                     res["data_baru"],
                     use_container_width=True,
-                    column_config={
-                        "salary": st.column_config.NumberColumn("Salary (USD)", format="$%d")
-                    }
+                    column_config={"salary": st.column_config.NumberColumn("Salary (USD)", format="$%d")}
                 )
         else:
-            st.info("Silakan atur profil karyawan di panel sebelah kiri, lalu klik tombol **🚀 Jalankan Prediksi**.")
+            st.info("👈 Atur profil karyawan di sebelah kiri lalu klik **🚀 Analisis Risiko Sekarang** untuk melihat *Gauge Meter* prediksi.")
