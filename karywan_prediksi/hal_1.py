@@ -44,17 +44,17 @@ st.dataframe(df[kolom_angka].describe().T, use_container_width=True)
 
 # Visualisasi 1: Proporsi Target Attrition
 st.subheader("1. Perbandingan Jumlah Karyawan Bertahan vs Resign")
-fig1, ax1 = plt.subplots(figsize=(7, 4))
+fig1, ax1 = plt.subplots(figsize=(5, 3))
 sns.countplot(data=df, x="attrition", palette="Set2", ax=ax1)
 ax1.set_title("Distribusi Status Attrition")
 ax1.set_xlabel("Status Attrition (No = Bertahan, Yes = Resign)")
 ax1.set_ylabel("Jumlah Karyawan")
-st.pyplot(fig1)
+st.pyplot(fig1, use_container_width=False)
 plt.close(fig1)
 
 # Visualisasi 2: Attrition berdasarkan Job Level
 st.subheader("2. Status Attrition Berdasarkan Jenjang Jabatan (Job Level)")
-fig2, ax2 = plt.subplots(figsize=(8, 4))
+fig2, ax2 = plt.subplots(figsize=(6, 3.2))
 sns.countplot(
     data=df, x="job_level", hue="attrition",
     order=["Junior", "Mid", "Senior", "Lead", "Manager"],
@@ -63,14 +63,15 @@ sns.countplot(
 ax2.set_title("Perbandingan Attrition per Job Level")
 ax2.set_xlabel("Jenjang Jabatan")
 ax2.set_ylabel("Jumlah Karyawan")
-st.pyplot(fig2)
+st.pyplot(fig2, use_container_width=False)
 plt.close(fig2)
 
 # Visualisasi 3: Korelasi Antarvariabel Numerik
 st.subheader("3. Korelasi Antarvariabel Numerik")
 corr = df[kolom_angka].corr()
-fig3, ax3 = plt.subplots(figsize=(6, 4))
+fig3, ax3 = plt.subplots(figsize=(4.5, 3))
 sns.heatmap(corr, annot=True, cmap="Blues", vmin=-1, vmax=1, ax=ax3)
 ax3.set_title("Matriks Korelasi")
-st.pyplot(fig3)
+st.pyplot(fig3, use_container_width=False)
 plt.close(fig3)
+
