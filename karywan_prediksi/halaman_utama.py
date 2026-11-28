@@ -44,7 +44,7 @@ st.markdown("""
         💼 Employee Attrition Intelligence
     </h1>
     <p style="margin: 0; font-size: 1.05rem; opacity: 0.92; max-width: 750px; line-height: 1.5;">
-        Platform analitik interaktif untuk melakukan eksplorasi data (Exploratory Data Analysis) dan memprediksi potensi pengunduran diri (<i>(resign)</i>) karyawan menggunakan model Random Forest Classifier.
+        Platform analitik interaktif untuk melakukan eksplorasi data (Exploratory Data Analysis) dan memprediksi potensi pengunduran diri (<i>resign</i>) karyawan menggunakan model Random Forest Classifier.
     </p>
 </div>
 """, unsafe_allow_html=True)
