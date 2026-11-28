@@ -44,7 +44,7 @@ st.markdown("""
         💼 Employee Attrition Intelligence
     </h1>
     <p style="margin: 0; font-size: 1.05rem; opacity: 0.92; max-width: 750px; line-height: 1.5;">
-        Platform analitik SDM interaktif untuk mengeksplorasi pola retensi karyawan dan memprediksi risiko pengunduran diri (<i>resign</i>) secara akurat dan real-time.
+        Platform analitik interaktif untuk melakukan eksplorasi data (Exploratory Data Analysis) dan memprediksi potensi pengunduran diri (<i>(resign)</i>) karyawan menggunakan model Random Forest Classifier.
     </p>
 </div>
 """, unsafe_allow_html=True)
@@ -55,12 +55,12 @@ col1, col2, col3 = st.columns(3, gap="medium")
 with col1:
     with st.container(border=True):
         st.markdown("#### 📊 Interactive EDA")
-        st.write("Eksplorasi 1.000 data karyawan lengkap dengan filter jenjang jabatan, grafik interaktif Plotly, dan statistik deskriptif.")
+        st.write("Eksplorasi 1.000 data karyawan lengkap dengan filter jenjang jabatan, grafik interaktif, dan statistik deskriptif.")
 
 with col2:
     with st.container(border=True):
         st.markdown("#### 🧠 Ensemble Modeling")
-        st.write("Ditenagai algoritma **Random Forest** (100 pohon keputusan) yang telah teruji lebih stabil dibanding *Decision Tree* tunggal.")
+        st.write("Algoritma **Random Forest** (100 pohon keputusan) yang telah teruji lebih stabil dibanding *Decision Tree* tunggal.")
 
 with col3:
     with st.container(border=True):
