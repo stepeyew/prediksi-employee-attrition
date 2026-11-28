@@ -7,7 +7,7 @@ from pathlib import Path
 st.set_page_config(layout="wide")
 
 BASE_DIR = Path(__file__).parent
-DATA_PATH = BASE_DIR / "dataset/employee_attrition_dataset.csv"
+DATA_PATH = BASE_DIR / "dataset/11_employee_attrition.csv"
 
 @st.cache_data
 def load_data():
